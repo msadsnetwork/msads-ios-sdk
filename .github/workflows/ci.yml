@@ -7,7 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version && swift test
   ios:
-    runs-on: macos-latest
+    # arm64 macOS runners are capacity-constrained; the Intel image is tried in parallel.
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-latest, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Pick an iPhone simulator
@@ -38,4 +42,4 @@ jobs:
           xcrun simctl spawn "${{ steps.sim.outputs.udid }}" launchctl list | grep -q com.msads.sample && echo "sample app running"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sample-screenshot, path: Examples/SampleApp/sample.png, if-no-files-found: ignore }
+        with: { name: sample-screenshot-${{ matrix.os }}, path: Examples/SampleApp/sample.png, if-no-files-found: ignore }
