@@ -1,0 +1,41 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  linux-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version && swift test
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"; echo "simulator $UDID"
+      - name: Package tests on iOS simulator (core + UIKit layer compiled)
+        run: xcodebuild test -scheme MsAdsSDK -destination "id=${{ steps.sim.outputs.udid }}" -skipPackagePluginValidation | tail -40
+      - name: CocoaPods lint
+        run: pod lib lint MsAdsSDK.podspec --allow-warnings --skip-import-validation --platforms=ios || echo "::warning::pod lib lint failed (source tag v0.1.0 does not exist until release)"
+      - name: Build sample app for simulator
+        working-directory: Examples/SampleApp
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project MsAdsSample.xcodeproj -scheme MsAdsSample -destination "id=${{ steps.sim.outputs.udid }}" CODE_SIGNING_ALLOWED=NO | tail -30
+      - name: Smoke-launch sample app on simulator
+        working-directory: Examples/SampleApp
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/MsAdsSample.app' -maxdepth 6 | head -1)
+          xcrun simctl install "${{ steps.sim.outputs.udid }}" "$APP"
+          xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.msads.sample
+          sleep 8
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot sample.png
+          xcrun simctl spawn "${{ steps.sim.outputs.udid }}" launchctl list | grep -q com.msads.sample && echo "sample app running"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sample-screenshot, path: Examples/SampleApp/sample.png, if-no-files-found: ignore }

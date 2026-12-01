@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+Examples/SampleApp/Info.plist
+DerivedData/
+.DS_Store
+*.p12
+*.mobileprovision
+*.cer

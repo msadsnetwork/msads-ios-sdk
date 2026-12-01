@@ -1,0 +1,18 @@
+# xcodegen generate  -> MsAdsSample.xcodeproj (used by CI; the .xcodeproj is not committed)
+name: MsAdsSample
+options: { bundleIdPrefix: com.msads, deploymentTarget: { iOS: "13.0" } }
+packages:
+  MsAdsSDK: { path: ../.. }
+targets:
+  MsAdsSample:
+    type: application
+    platform: iOS
+    sources: [AppDelegate.swift, SampleApp.swift]
+    dependencies: [{ package: MsAdsSDK }]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSUserTrackingUsageDescription: "Used to show more relevant ads."
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.msads.sample, CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0" }
