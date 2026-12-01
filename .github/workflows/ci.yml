@@ -10,11 +10,11 @@ jobs:
     defaults:
       run:
         shell: bash -eo pipefail {0}
-    # arm64 macOS runners are capacity-constrained; the Intel image is tried in parallel.
+    # arm64 macos-latest sat in the queue for 40+ min (GitHub capacity notice on 2026-12-01); add it back when capacity returns.
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15-intel]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
