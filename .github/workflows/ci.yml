@@ -43,7 +43,8 @@ jobs:
           xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.msads.sample
           sleep 8
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot sample.png
-          xcrun simctl spawn "${{ steps.sim.outputs.udid }}" launchctl list | grep -q com.msads.sample && echo "sample app running"
+          LIST=$(xcrun simctl spawn "${{ steps.sim.outputs.udid }}" launchctl list)
+          if grep -q com.msads.sample <<< "$LIST"; then echo "sample app running"; else echo "sample app not running"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
