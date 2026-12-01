@@ -7,6 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version && swift test
   ios:
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
     # arm64 macOS runners are capacity-constrained; the Intel image is tried in parallel.
     strategy:
       fail-fast: false
@@ -22,7 +25,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"; echo "simulator $UDID"
       - name: Package tests on iOS simulator (core + UIKit layer compiled)
-        run: xcodebuild test -scheme MsAdsSDK -destination "id=${{ steps.sim.outputs.udid }}" -skipPackagePluginValidation | tail -40
+        run: xcodebuild test -scheme MsAdsSDK -destination "id=${{ steps.sim.outputs.udid }}" -skipPackagePluginValidation | tail -60
       - name: CocoaPods lint
         run: pod lib lint MsAdsSDK.podspec --allow-warnings --skip-import-validation --platforms=ios || echo "::warning::pod lib lint failed (source tag v0.1.0 does not exist until release)"
       - name: Build sample app for simulator
@@ -30,7 +33,7 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
-          xcodebuild build -project MsAdsSample.xcodeproj -scheme MsAdsSample -destination "id=${{ steps.sim.outputs.udid }}" CODE_SIGNING_ALLOWED=NO | tail -30
+          xcodebuild build -project MsAdsSample.xcodeproj -scheme MsAdsSample -destination "id=${{ steps.sim.outputs.udid }}" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E 'error:|warning: .*SampleApp|BUILD (SUCCEEDED|FAILED)' || true; test -x "$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/MsAdsSample.app' -maxdepth 6 | head -1)/MsAdsSample"
       - name: Smoke-launch sample app on simulator
         working-directory: Examples/SampleApp
         run: |

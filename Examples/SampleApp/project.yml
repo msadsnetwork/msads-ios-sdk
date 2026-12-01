@@ -1,6 +1,6 @@
 # xcodegen generate  -> MsAdsSample.xcodeproj (used by CI; the .xcodeproj is not committed)
 name: MsAdsSample
-options: { bundleIdPrefix: com.msads, deploymentTarget: { iOS: "13.0" } }
+options: { bundleIdPrefix: com.msads, deploymentTarget: { iOS: "14.0" } }
 packages:
   MsAdsSDK: { path: ../.. }
 targets:
