@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version && swift test
   ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Pick an iPhone simulator
